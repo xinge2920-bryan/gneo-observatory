@@ -24,7 +24,7 @@
   --nodata: #eef0f2;
   --seq-lo: #e8f1f8;
   --seq-hi: #062f4f;
-  --t1: #08519c; --t2: #3182bd; --tQ: #6baed6; --tC: #c6dbef; --tD: #d9c99c; --tE: #edeff1;
+  --t1: #0f4d78; --t2: #3a7cab; --tQ: #86b4d4; --tC: #cfe0ec; --tD: #d9c99c; --tE: #edeff1;
   --i1: #d2e6de; --i2: #8cc2ae; --i3: #3d8c75; --i4: #10564a;
   --c-dhs: #0072b2; --c-mics: #d55e00; --c-other: #6b7682;
   --q1: #c96a12; --q5: #0a5a8c;
@@ -984,7 +984,11 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp
 const lcN = s => String(s).toLowerCase().replace(/vitamin ([a-z])(\d*)/g, (m, a, n) => 'vitamin ' + a.toUpperCase() + n);
 const val = v => v == null ? '\u2013' : (Math.abs(v) < 1 && v !== 0 ? d3.format('.2f')(v) : pct1(v));
 const width = el => Math.max(280, Math.floor(el.getBoundingClientRect().width || el.clientWidth || 600));
-function seqColor(t) { t = Math.max(0, Math.min(1, t)); return tok('--seq-lo') === '#e8f1f8' ? d3.interpolateBlues(0.08 + 0.92 * t) : d3.interpolateLab(tok('--seq-lo'), tok('--seq-hi'))(t); }
+const SEQ_BLUE = d3.interpolateRgbBasis(['#eef4f8', '#c9dcea', '#93bbd6', '#5a93bd', '#2c6d9c', '#0f4d78', '#08324f']);
+const SEQ_PURP = d3.interpolateRgbBasis(['#f5f0f8', '#e0d0ec', '#c5a7dc', '#a57ec8', '#8456ae', '#633590', '#431b68']);
+const LIGHT = () => tok('--seq-lo') === '#e8f1f8';
+function seqColor(t) { t = Math.max(0, Math.min(1, t)); return LIGHT() ? SEQ_BLUE(t) : d3.interpolateLab(tok('--seq-lo'), tok('--seq-hi'))(t); }
+function modColor(t) { t = Math.max(0, Math.min(1, t)); return LIGHT() ? SEQ_PURP(t) : seqColor(t); }
 function lum(c) { const r = d3.rgb(c); const f = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
   return 0.2126 * f(r.r) + 0.7152 * f(r.g) + 0.0722 * f(r.b); }
 const textOn = c => lum(c) > 0.35 ? tok('--on-light') : tok('--on-dark');
@@ -1311,7 +1315,7 @@ const ES_AB = {o: 'own age or sex data', g: 'pattern of its income group', a: 'c
 const esAgg = (v, g) => (ES.agg[v] || {})[g] || [];
 const esAggAt = (v, g, y) => esAgg(v, g).find(r => r[0] === y);
 const esN = s => ES.country.filter(c => c.s === s).length;
-function esColor(v) { if (v == null) return null; let k = 0; ES_BINS.forEach((b, j) => { if (v >= b) k = j; }); return seqColor(0.12 + 0.88 * k / (ES_BINS.length - 1)); }
+function esColor(v) { if (v == null) return null; let k = 0; ES_BINS.forEach((b, j) => { if (v >= b) k = j; }); return modColor(0.06 + 0.94 * k / (ES_BINS.length - 1)); }
 function esBasis(i) {
   const c = ES.country[i], b = c.b, parts = [];
   if (b[0]) parts.push(`${b[0]} national`);
@@ -1652,7 +1656,7 @@ const epIsProv = X => X.endsWith('@providing');   // share taking any product th
 const epBase = X => epLab(X).replace(/, any product providing it$/, '');
 const EP_SHORT = {'Non-nutrient products (herbal and other)': 'Non-nutrient (herbal etc.)', 'Other or unclassified supplements': 'Other supplements'};
 const epRow = X => EP_SHORT[epBase(X)] || epBase(X);
-function epColor(v) { if (v == null) return null; let k = 0; EP_BINS.forEach((b, j) => { if (v >= b) k = j; }); return seqColor(0.12 + 0.88 * k / (EP_BINS.length - 1)); }
+function epColor(v) { if (v == null) return null; let k = 0; EP_BINS.forEach((b, j) => { if (v >= b) k = j; }); return modColor(0.06 + 0.94 * k / (EP_BINS.length - 1)); }
 function epNote() {
   const nh = EP.products.map(([X]) => EP.pairs[X].non_high), tot = EP.products.map(([X]) => EP.pairs[X].economies);
   const nT = EP.products.filter(([X]) => !epIsProv(X)).length, nP = EP.products.length - nT;
