@@ -353,8 +353,8 @@ img { max-width: 100%; }
       <p class="ov-thesis" id="ov-thesis"></p>
     </div>
     <div class="figs" style="margin-bottom:22px">
-      <div class="fig wide"><div class="fig-h"><h3 id="ov-map-title">Adults using a dietary supplement</h3><span class="eyebrow" id="ovb-k" style="margin-left:auto"></span></div>
-        <div class="ov-hero"><div class="ov-mapcol"><div class="chart" id="ov-map"></div><div class="legend ramp" id="ov-map-legend"></div></div>
+      <div class="fig wide"><div class="fig-h"><h3 id="ov-wmap-title">Adults using a dietary supplement</h3><span class="eyebrow" id="ovb-k" style="margin-left:auto"></span></div>
+        <div class="ov-hero"><div class="ov-mapcol"><div class="chart" id="ov-wmap"></div><div class="legend ramp" id="ov-wmap-legend"></div></div>
         <div class="blist ov-side" id="ov-blist"></div></div><p class="cap" id="ov-blist-cap"></p></div>
       <div class="fig wide"><div class="fig-h"><h3>How the estimates are built</h3></div>
         <div class="steps">
@@ -1173,11 +1173,11 @@ function ovBurden() {
   if (!window.__ovMapResize) { window.__ovMapResize = true; let tm; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { if (state.tab === 'overview') ovMap(Y); }, 150); }); }
 }
 function ovMap(Y) {
-  const el = document.getElementById('ov-map');
+  const el = document.getElementById('ov-wmap');
   if (!el || typeof esVm !== 'function') return;
-  document.getElementById('ov-map-title').textContent = `Adults using a dietary supplement, ${Y}`;
+  document.getElementById('ov-wmap-title').textContent = `Adults using a dietary supplement, ${Y}`;
   worldMap(el, i => esColor(esVm(i, Y)[0]), i => esTip(i, Y), openCountry);
-  legendRamp('#ov-map-legend', ES_BINS.map((b, k) => [k === ES_BINS.length - 1 ? `${b}%+` : `${b}\u2013${ES_BINS[k + 1]}%`, esColor(b)]));
+  legendRamp('#ov-wmap-legend', ES_BINS.map((b, k) => [k === ES_BINS.length - 1 ? `${b}%+` : `${b}\u2013${ES_BINS[k + 1]}%`, esColor(b)]));
 }
 
 function selectTab(id, push = true) {
