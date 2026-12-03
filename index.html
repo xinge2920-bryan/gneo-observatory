@@ -24,7 +24,7 @@
   --nodata: #eef0f2;
   --seq-lo: #e8f1f8;
   --seq-hi: #062f4f;
-  --t1: #0b3a5e; --t2: #2e6f9e; --tQ: #6aa2c8; --tC: #b2d0e4; --tD: #d9c99c; --tE: #edeff1;
+  --t1: #08519c; --t2: #3182bd; --tQ: #6baed6; --tC: #c6dbef; --tD: #d9c99c; --tE: #edeff1;
   --i1: #d2e6de; --i2: #8cc2ae; --i3: #3d8c75; --i4: #10564a;
   --c-dhs: #0072b2; --c-mics: #d55e00; --c-other: #6b7682;
   --q1: #c96a12; --q5: #0a5a8c;
@@ -226,6 +226,11 @@ body { background: var(--panel); }
 main { padding-block: 26px 60px; }
 section[role="tabpanel"] > .lede { max-width: 82ch; }
 section[role="tabpanel"] > .lede h1 { font-size: clamp(22px, 2.6vw, 28px); }
+/* full-width page introductions (2026-12-03) */
+section[role="tabpanel"] > .lede { max-width: none; }
+.ov-thesis { max-width: none; }
+section[role="tabpanel"] > .lede h1 { text-wrap: pretty; }
+
 .figs { gap: 22px; }
 .fig { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0 18px 16px;
   box-shadow: 0 1px 2px rgba(17,24,32,0.04), 0 6px 20px rgba(17,24,32,0.04); }
@@ -978,7 +983,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp
 const lcN = s => String(s).toLowerCase().replace(/vitamin ([a-z])(\d*)/g, (m, a, n) => 'vitamin ' + a.toUpperCase() + n);
 const val = v => v == null ? '\u2013' : (Math.abs(v) < 1 && v !== 0 ? d3.format('.2f')(v) : pct1(v));
 const width = el => Math.max(280, Math.floor(el.getBoundingClientRect().width || el.clientWidth || 600));
-function seqColor(t) { return d3.interpolateLab(tok('--seq-lo'), tok('--seq-hi'))(Math.max(0, Math.min(1, t))); }
+function seqColor(t) { t = Math.max(0, Math.min(1, t)); return tok('--seq-lo') === '#e8f1f8' ? d3.interpolateBlues(0.08 + 0.92 * t) : d3.interpolateLab(tok('--seq-lo'), tok('--seq-hi'))(t); }
 function lum(c) { const r = d3.rgb(c); const f = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
   return 0.2126 * f(r.r) + 0.7152 * f(r.g) + 0.0722 * f(r.b); }
 const textOn = c => lum(c) > 0.35 ? tok('--on-light') : tok('--on-dark');
