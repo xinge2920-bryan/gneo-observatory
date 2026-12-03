@@ -239,6 +239,12 @@ section[role="tabpanel"] > .lede h1 { font-size: clamp(22px, 2.6vw, 28px); }
 .ov-intro p { color: var(--fg2); max-width: 96ch; margin: 0; }
 .fig .stats { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 4px 0 0; margin: 14px 0 0; background: none; }
 .blist { display: grid; border-top: 1px solid var(--line); }
+.ov-hero { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+.ov-mapcol { min-width: 0; }
+.ov-side .bl { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nm big" "sub big" "bar bar"; gap: 3px 14px; padding: 11px 0; }
+.ov-side .bl .bar { height: 6px; margin-top: 5px; }
+.ov-side .bl .big { font-size: 26px; }
+@media (max-width: 760px) { .ov-hero { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 .bl { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr) 120px; grid-template-areas: "nm bar big" "sub bar big"; gap: 2px 22px;
   padding: 13px 0; border-bottom: 1px solid var(--line); align-items: center; }
 .bl .nm { grid-area: nm; font-weight: 600; }
@@ -347,8 +353,9 @@ img { max-width: 100%; }
       <p class="ov-thesis" id="ov-thesis"></p>
     </div>
     <div class="figs" style="margin-bottom:22px">
-      <div class="fig wide"><div class="fig-h"><h3>Adults using a dietary supplement</h3><span class="eyebrow" id="ovb-k" style="margin-left:auto"></span></div>
-        <div class="blist" id="ov-blist"></div><p class="cap" id="ov-blist-cap"></p></div>
+      <div class="fig wide"><div class="fig-h"><h3 id="ov-map-title">Adults using a dietary supplement</h3><span class="eyebrow" id="ovb-k" style="margin-left:auto"></span></div>
+        <div class="ov-hero"><div class="ov-mapcol"><div class="chart" id="ov-map"></div><div class="legend ramp" id="ov-map-legend"></div></div>
+        <div class="blist ov-side" id="ov-blist"></div></div><p class="cap" id="ov-blist-cap"></p></div>
       <div class="fig wide"><div class="fig-h"><h3>How the estimates are built</h3></div>
         <div class="steps">
           <div class="step"><div class="k">Database</div><h4>Every survey value with its source</h4><p>National surveys, programme reports, survey microdata and published studies, harmonised to common definitions.</p></div>
@@ -1156,12 +1163,21 @@ function ovBurden() {
   document.getElementById('ovb-k').textContent = `Modelled, ${Y}`;
   document.getElementById('ov-kicker').innerHTML = `${TAG_E}Overview`;   // the overview leads with modelled estimates
   document.getElementById('ov-blist-cap').textContent = `Adults aged 18 and older who used any dietary supplement in the past 30 days, ${Y}, posterior mean with 95% ` +
-    `uncertainty interval; income groups as currently classified by the World Bank. Estimates pages give every economy, year, age group and sex.`;
+    `uncertainty interval; income groups as currently classified by the World Bank. The map shows the modelled value for every economy; hover for its uncertainty interval and click for its profile. Estimates pages give every economy, year, age group and sex.`;
   const w = at(A.World, Y);
   const hi = at(A['income: High income'], Y), lo = at(A['income: Low income'], Y);
   if (w && hi && lo) document.getElementById('ov-thesis').textContent = `About ${Math.round(w[1])}% of adults worldwide take a dietary supplement, ` +
     `${Math.round(hi[1])}% in high-income and ${Math.round(lo[1])}% in low-income economies (${Y}).`;
   box.dataset.done = '1';
+  ovMap(Y);
+  if (!window.__ovMapResize) { window.__ovMapResize = true; let tm; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { if (state.tab === 'overview') ovMap(Y); }, 150); }); }
+}
+function ovMap(Y) {
+  const el = document.getElementById('ov-map');
+  if (!el || typeof esVm !== 'function') return;
+  document.getElementById('ov-map-title').textContent = `Adults using a dietary supplement, ${Y}`;
+  worldMap(el, i => esColor(esVm(i, Y)[0]), i => esTip(i, Y), openCountry);
+  legendRamp('#ov-map-legend', ES_BINS.map((b, k) => [k === ES_BINS.length - 1 ? `${b}%+` : `${b}\u2013${ES_BINS[k + 1]}%`, esColor(b)]));
 }
 
 function selectTab(id, push = true) {
